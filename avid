@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+
+# runing on linux mint 22.2 'Zara', intel i5 snd gen, 12Gb ram, Geany 2.0 Editor
+# 2026 jan 04
+
+clear
+echo
+echo "Extrai audio ou video da origem"
+read -p "Copie (Ctrl-V) a URL: " url
+
+mix_list="/youtu.be/"
+if [[ "$url" == *"$mix_list"* ]]; then
+  start_adress="https://www.youtube.com/watch?v="
+  url="$start_adress${url:11:17}"   # nao entendi pq so funciona com a especificacao 17:11....
+  echo
+  echo "Link mix list convertido para single (youtube) "
+fi
+
+internal_mix_list_1="https://www.youtube.com/watch?v"
+internal_mix_list_2="&list=RD"
+if [[ "$url" == *"$internal_mix_2"* && "$url" == *"$internal_mix_1"* ]]; then
+  url="${url:0:43}"
+  echo
+  echo "Link multiplo (mix list interno ou radio mix) convertido para single (youtube) "
+fi
+
+echo
+echo
+echo "Digite 1 para baixar áudio"
+echo "digite 2 para baixar vídeo"
+read -p "Digite sua opção: " aud_vid
+echo
+
+if [ "$aud_vid" == "1" ]; then
+    echo "baixando música(s)"
+    echo "os arquivos serão salvos na pasta Músicas"
+    cd ~/Músicas
+    echo
+    echo
+    yt-dlp --version
+    echo
+    echo
+    yt-dlp -x --audio-quality 0 --audio-format mp3 --remote-components ejs:npm --match-filters "title !~='(?i)unreleased'" $url
+    echo
+    echo
+    mp3gain /v
+    echo
+    mp3gain /r *.mp3
+fi
+
+if [ "$aud_vid" == "2" ]; then
+    echo "baixando vídeos(s)"
+    echo "os arquivos serão salvos na pasta Vídeos"
+    cd ~/Vídeos
+    echo
+    echo
+    echo "Escolha 1 -> video e legendas em arquivos separados"
+    echo "Escolha 2 -> video com legendas 'embutidas'"
+    echo "Escolha 3 -> vídeo sem legendas"
+    read -p "Digite sua opção: " vid_opt
+    echo
+    
+    if [ "$vid_opt" == "3" ]; then
+        echo
+        echo "video sem legendas"
+        yt-dlp --version
+        echo
+        yt-dlp --remote-components ejs:npm $url   # só baixa o vídeo, sem legenda
+    fi
+
+    if [ "$vid_opt" == "1" ]; then
+        echo
+        echo "video e legendas em arquivos separados"
+        yt-dlp --version
+        echo
+        yt-dlp --write-auto-subs --remote-components ejs:npm $url   # baixa e mantém a legenda, sem "embarcar" a legenda no vídeo
+    fi
+
+    if [ "$vid_opt" == "2" ]; then
+        echo
+        echo "video com legendas embutidas"
+        yt-dlp --version
+        echo
+        yt-dlp --write-auto-subs --embed-subs --remote-components ejs:npm $url    # coloca legenda no vídeo e deleta o arquivo de legenda
+    fi
+fi
+
+# yt-dlp --list-subs --remote-components ejs:npm $url   # - lista as linguagens das legendas disponíveis - funciona
+
